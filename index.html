@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f8">
+    <title>Branch &amp; Bound Lab</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Branch and Bound Lab home">
+        <span class="brand-mark" aria-hidden="true">B<span>&amp;</span>B</span>
+        <span>Branch &amp; Bound <span class="brand-muted">Lab</span></span>
+      </a>
+      <span class="header-note"><span class="status-dot"></span> Interactive integer programming</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">OPERATIONS RESEARCH · VISUAL WALKTHROUGH</p>
+        <h1>Find the best integer solution.</h1>
+        <p class="intro-copy">See how linear relaxations, branching, and bounds work together to solve an integer program.</p>
+      </section>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <section class="panel problem-panel" aria-labelledby="problem-title">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">01 / MODEL</p>
+                <h2 id="problem-title">Problem formulation</h2>
+              </div>
+              <button class="text-button" id="load-example" type="button">Load example</button>
+            </div>
+            <p class="panel-help">Maximize a linear objective over two nonnegative integer variables.</p>
+
+            <div class="objective-editor">
+              <span class="math-label">Maximize</span>
+              <div class="equation" aria-label="Objective function">
+                <label class="sr-only" for="objective-x">Coefficient of x in objective</label>
+                <input id="objective-x" type="number" step="any" value="3">
+                <span>x</span><span class="operator">+</span>
+                <label class="sr-only" for="objective-y">Coefficient of y in objective</label>
+                <input id="objective-y" type="number" step="any" value="2">
+                <span>y</span>
+              </div>
+            </div>
+
+            <div class="constraint-heading">
+              <span class="math-label">Subject to</span>
+              <button class="icon-button" id="add-constraint" type="button" aria-label="Add constraint" title="Add constraint">+</button>
+            </div>
+            <div id="constraints" class="constraints"></div>
+            <p class="domain-note"><span class="math-label">Domain</span><span>x, y ≥ 0 and integer</span></p>
+
+            <div class="form-actions">
+              <button class="primary-button" id="solve-button" type="button">
+                <span aria-hidden="true">▶</span> Solve with Branch &amp; Bound
+              </button>
+              <p class="form-hint">The LP relaxation is solved at each search-tree node.</p>
+            </div>
+            <p id="error-message" class="error-message" role="alert" hidden></p>
+          </section>
+
+          <section class="panel relaxation-panel" aria-labelledby="relaxation-title">
+            <div class="panel-heading compact-heading">
+              <div>
+                <p class="section-kicker">02 / RELAXATION</p>
+                <h2 id="relaxation-title">LP relaxation</h2>
+              </div>
+              <span class="tag">Continuous</span>
+            </div>
+            <p class="panel-help">Temporarily allow x and y to take fractional values. This gives an upper bound on the integer optimum.</p>
+            <div id="relaxation-result" class="relaxation-result empty-state">Solve the model to see its LP relaxation.</div>
+          </section>
+        </aside>
+
+        <section class="main-column" aria-label="Branch and bound results">
+          <section class="panel tree-panel" aria-labelledby="tree-title">
+            <div class="panel-heading tree-heading">
+              <div>
+                <p class="section-kicker">03 / SEARCH</p>
+                <h2 id="tree-title">Branch-and-bound tree</h2>
+              </div>
+              <div class="legend" aria-label="Tree node legend">
+                <span><i class="legend-dot explored"></i> Branched</span>
+                <span><i class="legend-dot integer"></i> Integer</span>
+                <span><i class="legend-dot pruned"></i> Pruned</span>
+              </div>
+            </div>
+            <p class="panel-help tree-help">Each node solves an LP relaxation. Click a node to inspect its bound and decision.</p>
+            <div id="tree-empty" class="tree-empty">
+              <div class="empty-graphic" aria-hidden="true">
+                <span class="empty-root"></span><span class="empty-line left"></span><span class="empty-line right"></span>
+                <span class="empty-child left"></span><span class="empty-child right"></span>
+              </div>
+              <p>Your search tree will appear here.</p>
+              <span>Start with the example or enter your own model.</span>
+            </div>
+            <div id="tree-scroll" class="tree-scroll" hidden>
+              <svg id="tree-svg" role="img" aria-label="Branch-and-bound search tree"></svg>
+            </div>
+            <div id="node-details" class="node-details" hidden></div>
+            <div class="step-controls">
+              <div class="step-progress">
+                <span class="step-label">Search progress</span>
+                <span id="step-count">No search run yet</span>
+              </div>
+              <div class="step-buttons">
+                <button class="secondary-button" id="step-back" type="button" disabled>← Previous</button>
+                <button class="secondary-button" id="step-next" type="button" disabled>Next step →</button>
+                <button class="text-button run-button" id="run-all" type="button" disabled>Run all</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="results-grid" aria-label="Final results and algorithm">
+            <article class="panel result-panel">
+              <p class="section-kicker">04 / OPTIMUM</p>
+              <h2>Best integer solution</h2>
+              <div id="final-result" class="final-result empty-state">The optimal solution will appear when the search is complete.</div>
+            </article>
+            <article class="panel trace-panel">
+              <div class="panel-heading compact-heading">
+                <div>
+                  <p class="section-kicker">05 / ALGORITHM</p>
+                  <h2>What happens next?</h2>
+                </div>
+                <span id="explored-count" class="explored-count">0 nodes</span>
+              </div>
+              <ol id="algorithm-trace" class="algorithm-trace">
+                <li class="trace-placeholder">Solve the model to follow each branching and pruning decision.</li>
+              </ol>
+            </article>
+          </section>
+        </section>
+      </div>
+    </main>
+    <footer>Branch &amp; Bound Lab <span>·</span> A visual guide to integer optimization</footer>
+  </body>
+</html>
